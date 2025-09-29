@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Forecast</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      font-family: Calibri, sans-serif;
+      font-size: 16px;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    .weather-icon {
+      font-size: 27px;
+      margin-top: 30px;
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      font-size: 27px;
+      color: #1E90FF;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: black;
+      margin-bottom: 20px;
+    }
+
+    .weather {
+      margin: 20px auto;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .day {
+      background: #f5f0fe;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .day:hover {
+      transform: scale(1.05);
+      box-shadow: 0px 6px 12px rgba(0,0,0,0.2);
+    }
+
+    .day h3 {
+      margin: 10px 0;
+      font-size: 18px;
+      color: #272044;
+    }
+
+    .temp {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .apply-btn {
+      display: inline-block;
+      margin: 30px auto;
+      padding: 12px 24px;
+      background-color: #1E90FF;
+      color: white;
+      border: 2px solid #1E90FF;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+      transition: background 0.3s, color 0.3s;
+      text-decoration: none;
+    }
+
+    .apply-btn:hover {
+      background-color: white;
+      color: #1E90FF;
+    }
+
+    footer {
+      margin: 40px 0 20px;
+      font-size: 14px;
+      color: #272044;
+    }
+
+    .red-bg {
+      background-color: red !important;
+      color: white !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="weather-icon" id="weatherIcon">🌤️</div>
+  <h1 id="cityTitle">Currently 30° in Durban</h1>
+  <p class="subtitle" id="currentTemp">(25° / 35°)</p>
+
+  <section class="weather">
+    <div class="day" id="day1">
+      <h3>Tomorrow</h3>
+      <p id="icon1">☀️</p>
+      <p class="temp" id="temp1">26° / 33°</p>
+    </div>
+    <div class="day" id="day2">
+      <h3>Saturday</h3>
+      <p id="icon2">⛅</p>
+      <p class="temp" id="temp2">25° / 32°</p>
+    </div>
+    <div class="day" id="day3">
+      <h3>Sunday</h3>
+      <p id="icon3">🌤️</p>
+      <p class="temp" id="temp3">27° / 34°</p>
+    </div>
+  </section>
+
+  <a href="#" class="apply-btn" id="changeCityBtn">Change City</a>
+
+  <footer>
+    <p>Code by Zindziswa Mndaweni</p>
+  </footer>
+
+  <script>
+    const weatherData = {
+      durban: {
+        icon: "🌤️",
+        current: "(25° / 35°)",
+        tomorrow: { icon: "☀️", temp: "26° / 33°" },
+        saturday: { icon: "⛅", temp: "25° / 32°" },
+        sunday: { icon: "🌤️", temp: "27° / 34°" }
+      },
+      capetown: {
+        icon: "🌧️",
+        current: "(18° / 22°)",
+        tomorrow: { icon: "🌧️", temp: "19° / 23°" },
+        saturday: { icon: "🌧️", temp: "17° / 21°" },
+        sunday: { icon: "⛈️", temp: "16° / 20°", red: true }
+      },
+      johannesburg: {
+        icon: "❄️",
+        current: "(0° / 5°)",
+        tomorrow: { icon: "❄️", temp: "0° / 4°" },
+        saturday: { icon: "❄️", temp: "1° / 6°" },
+        sunday: { icon: "❄️", temp: "0° / 5°", red: true }
+      }
+    };
+
+    const cityMap = {
+      durban: ['durban','dubane','dbn'],
+      capetown: ['cape town','kaap','ct','capetown'],
+      johannesburg: ['johannesburg','jozi','jhb','joburg']
+    };
+
+    const weatherIcon = document.getElementById('weatherIcon');
+    const cityTitle = document.getElementById('cityTitle');
+    const currentTemp = document.getElementById('currentTemp');
+    const icon1 = document.getElementById('icon1');
+    const temp1 = document.getElementById('temp1');
+    const icon2 = document.getElementById('icon2');
+    const temp2 = document.getElementById('temp2');
+    const icon3 = document.getElementById('icon3');
+    const temp3 = document.getElementById('temp3');
+    const day3 = document.getElementById('day3');
+
+    function updateCity(cityKey) {
+      const data = weatherData[cityKey];
+      weatherIcon.textContent = data.icon;
+      cityTitle.textContent = `Currently ${data.current} in ${capitalize(cityKey)}`;
+      currentTemp.textContent = data.current;
+      icon1.textContent = data.tomorrow.icon;
+      temp1.textContent = data.tomorrow.temp;
+      icon2.textContent = data.saturday.icon;
+      temp2.textContent = data.saturday.temp;
+      icon3.textContent = data.sunday.icon;
+      temp3.textContent = data.sunday.temp;
+
+      if(data.sunday.red){
+        day3.classList.add('red-bg');
+      } else {
+        day3.classList.remove('red-bg');
+      }
+    }
+
+    function capitalize(str){
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    document.getElementById('changeCityBtn').addEventListener('click', function(){
+      let input = prompt("Enter a South African city:").toLowerCase().trim();
+      let selectedCity = null;
+
+      for(const key in cityMap){
+        if(cityMap[key].includes(input)){
+          selectedCity = key;
+          break;
+        }
+      }
+
+      if(selectedCity){
+        updateCity(selectedCity);
+      } else {
+        alert("City not found. Showing Durban by default.");
+        updateCity('durban');
+      }
+    });
+
+    // Default city
+    updateCity('durban');
+  </script>
+
+</body>
+</html>
